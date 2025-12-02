@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Recipe & Nutrition Finder</title>
+<link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+body { font-family: 'Poppins', sans-serif; transition: background-color 0.5s, color 0.5s; }
+.recipe-card { transition: transform 0.3s, box-shadow 0.3s; }
+.recipe-card:hover { transform: translateY(-5px) rotate(-1deg); box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
+.search-bar { box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+.nav-link:hover { color: #f97316; }
+.ingredient-list li::before { content: "•"; color: #f97316; font-weight: bold; display: inline-block; width: 1em; margin-left: -1em; }
+.step-number { background-color: #f97316; color: white; border-radius: 50%; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; margin-right: 10px; }
+.healthy-tip { padding: 5px 10px; border-radius: 12px; font-size: 0.875rem; margin-bottom: 4px; display: inline-block; cursor: pointer; transition: transform 0.3s; }
+.healthy-tip:hover { transform: scale(1.1); }
+
+.score-stars { display: inline-block; font-size: 1rem; color: #facc15; transition: transform 0.3s; cursor: default; }
+.score-stars:hover { transform: scale(1.3); }
+
+/* Fade-in animation */
+.fade-in { opacity: 0; transform: translateY(20px); animation: fadeInUp 0.5s forwards; }
+@keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+
+.animate-fade-in {
+    animation: fadeIn 1s ease-in;
+}
+.animate-fade-in-delay {
+    animation: fadeIn 1s ease-in 0.3s both;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+#ingredient-input:focus + i {
+    color: #f97316;
+}
+
+/* Dark mode */
+body.dark { background-color: #1f2937; color: #f3f4f6; }
+body.dark .recipe-card { background-color: #374151; color: #f3f4f6; }
+body.dark .healthy-tip { background-color: #065f46; color: #d1fae5; }
+body.dark .search-bar { background-color: #374151; color: #f3f4f6; }
+body.dark footer { background-color: #111827; color: #9ca3af; }
+</style>
+</head>
+<body class="bg-gray-50 transition-colors duration-500">
+
+<div id="home-page">
+    <!-- Navigation -->
+    <nav class="bg-white dark:bg-gray-800 shadow-md py-4 px-6 md:px-12 flex justify-between items-center sticky top-0 z-50 transition-colors duration-500">
+        <div class="flex items-center">
+            <i class="fas fa-utensils text-3xl text-orange-500 mr-2"></i>
+            <span class="text-xl font-bold text-gray-800 dark:text-gray-100">Smart Recipe & Nutrition Finder</span>
+        </div>
+        <div class="hidden md:flex space-x-8">
+            <a href="#" class="nav-link text-gray-700 dark:text-gray-300 font-medium transition">Accueil</a>
+            <a href="#recipe-page" class="nav-link text-gray-700 dark:text-gray-300 font-medium transition">Recettes</a>
+            <a href="#" class="nav-link text-gray-700 dark:text-gray-300 font-medium transition">À propos</a>
+        </div>
+        <div class="flex items-center space-x-4">
+            <button id="theme-toggle" class="text-gray-700 dark:text-gray-300 text-2xl transition">
+                <i class="fas fa-moon"></i>
+            </button>
+            <button class="md:hidden text-gray-700 dark:text-gray-300"><i class="fas fa-bars text-2xl"></i></button>
+        </div>
+    </nav>
+
+    <!-- Hero Section avec Galerie de plats -->
+    <section class="py-12 md:py-16 px-6 md:px-12 bg-gradient-to-r from-orange-50 to-yellow-50">
+        <div class="max-w-6xl mx-auto text-center mb-6">
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-2">Découvrez nos plats populaires</h2>
+            <p class="text-gray-600 mb-6">Inspirez-vous avec ces plats délicieux et équilibrés</p>
+        </div>
+
+        <!-- Galerie horizontale -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            <img src="static/imagef1.jpg" alt="Plat 1" class="w-full h-48 object-cover rounded-lg shadow-md transform transition duration-300 hover:scale-105">
+            <img src="static/imagef2.jpg" alt="Plat 2" class="w-full h-48 object-cover rounded-lg shadow-md transform transition duration-300 hover:scale-105">
+            <img src="static/imagef3.jpg" alt="Plat 3" class="w-full h-48 object-cover rounded-lg shadow-md transform transition duration-300 hover:scale-105">
+            <img src="static/imagef4.jpg" alt="Plat 4" class="w-full h-48 object-cover rounded-lg shadow-md transform transition duration-300 hover:scale-105">
+            <img src="static/imagef5.jpg" alt="Plat 5" class="w-full h-48 object-cover rounded-lg shadow-md transform transition duration-300 hover:scale-105">
+        </div>
+
+        <div class="max-w-4xl mx-auto text-center mt-6 md:mt-8">
+            <h1 class="text-2xl md:text-4xl font-bold text-gray-800 mb-2 animate-fade-in">
+                Découvrez des recettes 
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-red-500">
+                    savoureuses et équilibrées
+                </span>
+            </h1>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="flex flex-col md:flex-row gap-4 max-w-2xl mx-auto">
+            <div class="relative flex-grow">
+                <input id="ingredient-input" type="text" placeholder="Rechercher une recette, un ingrédient..."
+                    class="w-full px-6 py-4 pl-12 rounded-full bg-white shadow-lg border-2 border-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-400 transition-all duration-300 hover:shadow-xl">
+                <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 transition-colors duration-300"></i>
+            </div>
+            <button id="search-btn"
+                class="bg-orange-500 hover:bg-orange-600 text-white font-medium px-8 py-4 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl flex items-center justify-center">
+                <span class="hidden md:inline mr-2">Rechercher</span>
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+
+        <!-- Suggestions rapides -->
+        <div class="flex flex-wrap justify-center gap-2 mt-4 max-w-2xl mx-auto">
+            <span class="text-gray-500 text-sm mr-2">Populaire:</span>
+            <button class="px-3 py-1 bg-orange-100 hover:bg-orange-200 text-orange-700 rounded-full text-sm transition-all duration-200 hover:scale-105" onclick="fillSearch('chicken')">
+                🍗 Chicken
+            </button>
+            <button class="px-3 py-1 bg-green-100 hover:bg-green-200 text-green-700 rounded-full text-sm transition-all duration-200 hover:scale-105" onclick="fillSearch('kiwi')">
+                🥝 Kiwi
+            </button>
+            <button class="px-3 py-1 bg-yellow-100 hover:bg-yellow-200 text-yellow-700 rounded-full text-sm transition-all duration-200 hover:scale-105" onclick="fillSearch('cheese')">
+                🧀 Cheese
+            </button>
+            <button class="px-3 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded-full text-sm transition-all duration-200 hover:scale-105" onclick="fillSearch('tomato')">
+                🍅 Tomato
+            </button>
+            <button class="px-3 py-1 bg-amber-100 hover:bg-amber-200 text-amber-700 rounded-full text-sm transition-all duration-200 hover:scale-105" onclick="fillSearch('honey')">
+                🍯 Honey
+            </button>
+        </div>
+    </section>
+</div>
+
+<script>
+// FONCTION DE RECHERCHE AVEC DEBUG
+async function searchRecipes() {
+    const ingredients = document.getElementById('ingredient-input').value.trim();
+    
+    if (!ingredients) {
+        alert('Veuillez entrer des ingrédients');
+        return;
+    }
+    
+    // Afficher un indicateur de chargement
+    const searchBtn = document.getElementById('search-btn');
+    const originalText = searchBtn.innerHTML;
+    searchBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Recherche...';
+    searchBtn.disabled = true;
+    
+    console.log('🔍 Début de la recherche pour:', ingredients);
+    
+    try {
+        console.log('📡 Envoi de la requête à /search...');
+        
+        const response = await fetch('/search', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ ingredients: ingredients })
+        });
+        
+        console.log('📥 Réponse reçue. Status:', response.status);
+        
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error('❌ Erreur HTTP:', response.status, errorText);
+            throw new Error(`Erreur ${response.status}: ${errorText}`);
+        }
+        
+        const recipes = await response.json();
+        console.log('✅ Recettes reçues:', recipes.length);
+        console.log('📊 Données:', recipes);
+        
+        displayRecipes(recipes);
+        
+    } catch (error) {
+        console.error('💥 Erreur complète:', error);
+        
+        // Messages d'erreur plus précis
+        if (error.name === 'TypeError' && error.message.includes('Failed to fetch')) {
+            alert('❌ Serveur Flask non accessible. Vérifiez que votre serveur est démarré sur http://127.0.0.1:5000');
+        } else if (error.message.includes('CORS')) {
+            alert('❌ Problème CORS. Ajoutez flask-cors à votre app.py');
+        } else {
+            alert(`❌ Erreur: ${error.message}`);
+        }
+    } finally {
+        // Restaurer le bouton
+        searchBtn.innerHTML = originalText;
+        searchBtn.disabled = false;
+    }
+}
+
+// FONCTION POUR AFFICHER LES RÉSULTATS
+function displayRecipes(recipes) {
+    let resultsSection = document.getElementById('search-results');
+    
+    if (!resultsSection) {
+        resultsSection = document.createElement('div');
+        resultsSection.id = 'search-results';
+        resultsSection.className = 'mt-12 max-w-6xl mx-auto px-6';
+        
+        const heroSection = document.querySelector('section');
+        heroSection.parentNode.insertBefore(resultsSection, heroSection.nextSibling);
+    }
+    
+    if (recipes.length === 0) {
+        resultsSection.innerHTML = `
+            <div class="text-center py-12">
+                <i class="fas fa-search text-6xl text-gray-300 mb-4"></i>
+                <h3 class="text-2xl font-semibold text-gray-600 mb-2">Aucune recette trouvée</h3>
+                <p class="text-gray-500">Essayez avec d'autres ingrédients</p>
+            </div>
+        `;
+        return;
+    }
+    
+    const recipesHTML = recipes.map(recipe => {
+        const healthTips = recipe.healthy_tips || [];
+        const healthScore = recipe.health_score || 0;
+        const stars = '⭐'.repeat(Math.min(healthScore, 5));
+        
+        return `
+            <div class="recipe-card bg-white rounded-xl shadow-lg overflow-hidden">
+                <img src="${recipe.image}" alt="${recipe.title}" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">${recipe.title}</h3>
+                    <div class="flex items-center mb-3">
+                        <span class="score-stars">${stars}</span>
+                        <span class="ml-2 text-sm text-gray-600">Score santé: ${healthScore}</span>
+                    </div>
+                    
+                    ${healthTips.length > 0 ? `
+                        <div class="mb-4">
+                            <h4 class="text-sm font-semibold text-green-700 mb-2">💡 Conseils santé:</h4>
+                            ${healthTips.slice(0, 3).map(tip => `
+                                <span class="healthy-tip bg-green-100 text-green-800">${tip}</span>
+                            `).join(' ')}
+                        </div>
+                    ` : ''}
+                    
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-500">
+                            Ingrédients utilisés: ${recipe.usedIngredientCount || 0}
+                        </span>
+                        <a href="/recipe/${recipe.id}" 
+                           class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg transition">
+                            Voir la recette
+                        </a>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+    
+    resultsSection.innerHTML = `
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">Résultats de recherche</h2>
+            <p class="text-gray-600">${recipes.length} recette(s) trouvée(s)</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+            ${recipesHTML}
+        </div>
+    `;
+    
+    resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// FONCTION POUR REMPLIR LA RECHERCHE
+function fillSearch(term) {
+    document.getElementById('ingredient-input').value = term;
+    document.getElementById('ingredient-input').focus();
+}
+
+// Animation subtile au focus
+document.getElementById('ingredient-input').addEventListener('focus', function() {
+    this.style.transform = 'scale(1.01)';
+});
+
+document.getElementById('ingredient-input').addEventListener('blur', function() {
+    this.style.transform = 'scale(1)';
+});
+
+// EVENT LISTENERS
+document.getElementById('search-btn').addEventListener('click', searchRecipes);
+
+document.getElementById('ingredient-input').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        searchRecipes();
+    }
+});
+
+// Dark mode toggle
+document.getElementById('theme-toggle').addEventListener('click', function() {
+    document.body.classList.toggle('dark');
+    const icon = this.querySelector('i');
+    if (document.body.classList.contains('dark')) {
+        icon.className = 'fas fa-sun';
+    } else {
+        icon.className = 'fas fa-moon';
+    }
+});
+
+// Test de connexion au serveur
+async function testConnection() {
+    try {
+        console.log('🧪 Test de connexion au serveur...');
+        const response = await fetch('/', { method: 'HEAD' });
+        console.log('✅ Serveur accessible:', response.ok);
+        return response.ok;
+    } catch (error) {
+        console.error('❌ Serveur non accessible:', error);
+        return false;
+    }
+}
+
+// Vérifier la connexion au chargement
+document.addEventListener('DOMContentLoaded', function() {
+    testConnection();
+    console.log('🌐 URL actuelle:', window.location.href);
+});
+</script>
+
+</body>
+</html>

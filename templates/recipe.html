@@ -1,0 +1,39 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ recipe.title }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-900 font-sans">
+
+    <div class="max-w-3xl mx-auto mt-10 bg-white p-6 rounded-lg shadow-lg">
+        <h1 class="text-3xl font-bold mb-4">{{ recipe.title }}</h1>
+
+        {% if recipe.image %}
+            <img src="{{ recipe.image }}" alt="{{ recipe.title }}" class="rounded-lg shadow-md mb-6">
+        {% endif %}
+
+        <p class="mb-2"><b>Ready in:</b> {{ recipe.readyInMinutes }} min</p>
+        <p class="mb-4"><b>Servings:</b> {{ recipe.servings }}</p>
+
+        <h2 class="text-xl font-semibold mb-2">Ingredients</h2>
+        <ul class="list-disc list-inside mb-6">
+            {% for ing in recipe.extendedIngredients %}
+                <li>{{ ing.original }}</li>
+            {% endfor %}
+        </ul>
+
+        <h2 class="text-xl font-semibold mb-2">Instructions</h2>
+        {% if recipe.instructions %}
+            <p class="leading-relaxed">{{ recipe.instructions|safe }}</p>
+        {% else %}
+            <p class="italic text-gray-600">No instructions available. Please check the source:</p>
+            <a href="{{ recipe.sourceUrl }}" target="_blank" class="text-blue-600 underline">
+                {{ recipe.sourceUrl }}
+            </a>
+        {% endif %}
+    </div>
+
+</body>
+</html>   
